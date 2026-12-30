@@ -91,6 +91,52 @@ function incidentToExcelRecord(store: DataStore, inc: Incident): ExcelDatabaseRe
 }
 
 /**
+ * Inserts a newly shared citizen report immediately into the Excel database,
+ * or modifies the existing row according to the incident's active status,
+ * priority, assigned team, and dispatched supplies.
+ */
+export function upsertIncidentInExcelDb(
+  store: DataStore,
+  inc: Incident
+): { record: ExcelDatabaseRecord; isNew: boolean } {
+  if (!Array.isArray(store.excelRecords)) {
+    store.excelRecords = [];
+  }
+
+  const existing = store.excelRecords.find(
+    (row) => row.sourceIncidentId === inc.id || row.id === inc.id
+  );
+  const freshSupplies = buildSuppliesTextForIncident(store, inc.id);
+  const now = inc.updatedAt || new Date().toISOString();
+
+  if (!existing) {
+    const created = incidentToExcelRecord(store, inc);
+    store.excelRecords.unshift(created);
+    return { record: created, isNew: true };
+  }
+
+  existing.problem = inc.title || existing.problem;
+  existing.category = inc.category;
+  existing.disasterType = inc.disasterType;
+  existing.location = inc.locationText || inc.region;
+  existing.region = inc.region;
+  existing.state = inc.state || existing.state;
+  existing.scale = inferScale(inc);
+  existing.peopleAffected = inc.peopleAffected;
+  existing.priority = inc.priorityRecommendation;
+  existing.status = inc.status;
+  existing.resolved = inc.status === 'Resolved';
+  if (freshSupplies !== 'Pending dispatch') {
+    existing.suppliesSent = freshSupplies;
+  }
+  existing.assignedTeam = inc.assignedResponderName || existing.assignedTeam;
+  existing.reporterContact =
+    [inc.reporterName, inc.reporterPhone].filter(Boolean).join(' / ') || existing.reporterContact;
+  existing.lastUpdated = now;
+  return { record: existing, isNew: false };
+}
+
+/**
  * Ensures store.excelRecords is populated on first run.
  * If forceRefresh is true, syncs new incidents and refreshes linked status/supplies
  * while preserving user notes and custom standalone rows.

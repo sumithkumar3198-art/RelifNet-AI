@@ -46,6 +46,7 @@ import {
   computeSummaryStats,
   ensureExcelRecords,
   getExcelFilePath,
+  upsertIncidentInExcelDb,
   writeExcelFolder,
 } from './server/excelDb.ts';
 import type {
@@ -85,13 +86,51 @@ app.use((_req, res, next) => {
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
 
-function broadcast(message: WSMessage): void {
+function sendWsMessage(message: WSMessage): void {
   const payload = JSON.stringify(message);
   wss.clients.forEach((client) => {
     if (client.readyState === WebSocket.OPEN) {
       client.send(payload);
     }
   });
+}
+
+let suppressExcelAutoSync = false;
+
+function broadcast(message: WSMessage): void {
+  sendWsMessage(message);
+
+  if (suppressExcelAutoSync) return;
+
+  try {
+    if (message.type === 'incident:created' || message.type === 'incident:updated') {
+      const store = getStore();
+      upsertIncidentInExcelDb(store, message.payload);
+      saveStore();
+      writeExcelFolder(store);
+      sendWsMessage({
+        type: 'excel_db:updated',
+        payload: { count: (store.excelRecords || []).length, updatedAt: new Date().toISOString() },
+      });
+    } else if (message.type === 'assignment:created' || message.type === 'assignment:updated') {
+      const store = getStore();
+      const linked = store.incidents.find((i) => i.id === message.payload.incidentId);
+      if (linked) {
+        upsertIncidentInExcelDb(store, linked);
+        saveStore();
+        writeExcelFolder(store);
+        sendWsMessage({
+          type: 'excel_db:updated',
+          payload: { count: (store.excelRecords || []).length, updatedAt: new Date().toISOString() },
+        });
+      }
+    }
+  } catch (err) {
+    console.warn(
+      '[ReliefNet ExcelDB] Auto-sync failed:',
+      err instanceof Error ? err.message : 'Unknown error'
+    );
+  }
 }
 
 wss.on('connection', (ws) => {
@@ -2868,6 +2907,47 @@ app.patch('/api/database/records/:id', requireAuth, requireRole('admin', 'respon
     }
   }
   record.lastUpdated = new Date().toISOString();
+
+  // Keep the linked live incident synchronized with active status edits from the Excel sheet
+  const VALID_INCIDENT_STATUSES = new Set<IncidentStatus>([
+    'Reported',
+    'Under Verification',
+    'Verified',
+    'Assigned',
+    'Rescue Team Notified',
+    'In Progress',
+    'Assistance Provided',
+    'Resolved',
+    'Rejected',
+  ]);
+  let syncedIncident: Incident | null = null;
+  if (record.sourceIncidentId) {
+    const inc = store.incidents.find((i) => i.id === record.sourceIncidentId);
+    if (inc && VALID_INCIDENT_STATUSES.has(record.status as IncidentStatus)) {
+      const nextStatus = record.status as IncidentStatus;
+      const roleAllowed =
+        req.auth!.role === 'admin' ||
+        (req.auth!.role === 'responder' && nextStatus !== 'Rejected') ||
+        (req.auth!.role === 'ngo' &&
+          nextStatus !== 'Verified' &&
+          nextStatus !== 'Rejected');
+      if (roleAllowed && inc.status !== nextStatus) {
+        const prevStatus = inc.status;
+        inc.status = nextStatus;
+        inc.updatedAt = record.lastUpdated;
+        appendHistory(
+          inc.id,
+          prevStatus,
+          nextStatus,
+          'status_change',
+          `Status synced from Excel Database (${record.id}) by ${req.auth!.name}.`,
+          { id: req.auth!.sub, name: req.auth!.name }
+        );
+        syncedIncident = inc;
+      }
+    }
+  }
+
   saveStore();
   const files = writeExcelFolder(store);
   const summary = computeSummaryStats(store.excelRecords!);
@@ -2878,6 +2958,14 @@ app.patch('/api/database/records/:id', requireAuth, requireRole('admin', 'respon
     record.id,
     `Updated Excel record ${record.id} (Resolved: ${record.resolved ? 'Yes' : 'No'}, Status: ${record.status}).`
   );
+  if (syncedIncident) {
+    suppressExcelAutoSync = true;
+    try {
+      broadcast({ type: 'incident:updated', payload: syncedIncident });
+    } finally {
+      suppressExcelAutoSync = false;
+    }
+  }
   broadcast({
     type: 'excel_db:updated',
     payload: { count: store.excelRecords!.length, updatedAt: record.lastUpdated },

@@ -39,6 +39,7 @@ const STATUS_OPTIONS = [
   'In Progress',
   'Assistance Provided',
   'Resolved',
+  'Rejected',
 ];
 const CATEGORY_OPTIONS = [
   'Medical Assistance',
@@ -156,9 +157,11 @@ export function ExcelDatabasePage() {
   useEffect(() => {
     if (!canAccess) return;
     return subscribeWS((msg) => {
-      if (
+      if (msg.type === 'incident:created') {
+        pushToast(`New report ${msg.payload.id} added to Excel Database.`, 'info');
+        void loadDatabase();
+      } else if (
         msg.type === 'excel_db:updated' ||
-        msg.type === 'incident:created' ||
         msg.type === 'incident:updated' ||
         msg.type === 'assignment:created' ||
         msg.type === 'assignment:updated'
@@ -166,7 +169,7 @@ export function ExcelDatabasePage() {
         void loadDatabase();
       }
     });
-  }, [canAccess, subscribeWS, loadDatabase]);
+  }, [canAccess, subscribeWS, loadDatabase, pushToast]);
 
   const filteredRecords = useMemo(() => {
     const q = search.trim().toLowerCase();

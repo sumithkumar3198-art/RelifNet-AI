@@ -1125,6 +1125,71 @@
   ],
   "auditLogs": [
     {
+      "id": "AUD-AC9EF0",
+      "actorId": "USR-104",
+      "actorName": "Dr. Vikram Nair",
+      "actorRole": "admin",
+      "action": "EXCEL_DB_RECORD_DELETED",
+      "targetType": "database",
+      "targetId": "INC-122187",
+      "details": "Deleted Excel record INC-122187.",
+      "previousState": null,
+      "updatedState": null,
+      "timestamp": "2026-12-30T08:43:34.401Z"
+    },
+    {
+      "id": "AUD-DF86AE",
+      "actorId": "USR-104",
+      "actorName": "Dr. Vikram Nair",
+      "actorRole": "admin",
+      "action": "STATUS_UPDATED",
+      "targetType": "incident",
+      "targetId": "INC-122187",
+      "details": "In Progress -> Resolved",
+      "previousState": "In Progress",
+      "updatedState": "Resolved",
+      "timestamp": "2026-12-30T08:43:34.333Z"
+    },
+    {
+      "id": "AUD-9B7086",
+      "actorId": "USR-104",
+      "actorName": "Dr. Vikram Nair",
+      "actorRole": "admin",
+      "action": "STATUS_UPDATED",
+      "targetType": "incident",
+      "targetId": "INC-122187",
+      "details": "Verified -> In Progress",
+      "previousState": "Verified",
+      "updatedState": "In Progress",
+      "timestamp": "2026-12-30T08:43:34.286Z"
+    },
+    {
+      "id": "AUD-75424B",
+      "actorId": "USR-104",
+      "actorName": "Dr. Vikram Nair",
+      "actorRole": "admin",
+      "action": "INCIDENT_APPROVED",
+      "targetType": "incident",
+      "targetId": "INC-122187",
+      "details": "Approved citizen request and forwarded to responder queue (MEDIUM).",
+      "previousState": "Reported",
+      "updatedState": "Verified",
+      "timestamp": "2026-12-30T08:43:34.211Z"
+    },
+    {
+      "id": "AUD-57041D",
+      "actorId": "USR-101",
+      "actorName": "Ananya Rao",
+      "actorRole": "citizen",
+      "action": "INCIDENT_REPORTED",
+      "targetType": "incident",
+      "targetId": "INC-122187",
+      "details": "Reported Food and Water (MEDIUM recommendation) in Telangana · Central Hyderabad.",
+      "previousState": null,
+      "updatedState": "Reported (Food and Water)",
+      "timestamp": "2026-12-30T08:43:34.147Z"
+    },
+    {
       "id": "AUD-FB72A2",
       "actorId": "USR-104",
       "actorName": "Dr. Vikram Nair",
@@ -1331,6 +1396,105 @@
     }
   ],
   "appNotifications": [
+    {
+      "id": "NTF-645A29",
+      "targetRole": "ngo",
+      "targetUserId": null,
+      "incidentId": "INC-122187",
+      "title": "Field Status: Resolved",
+      "message": "INC-122187 (Central Hyderabad) moved from In Progress to Resolved.",
+      "type": "ngo_update",
+      "readBy": [],
+      "createdAt": "2026-12-30T08:43:34.337Z"
+    },
+    {
+      "id": "NTF-C6944D",
+      "targetRole": "citizen",
+      "targetUserId": "USR-101",
+      "incidentId": "INC-122187",
+      "title": "Incident Resolved",
+      "message": "INC-122187 status changed to \"Resolved\" by Dr. Vikram Nair. Note: Done",
+      "type": "resolved",
+      "readBy": [],
+      "createdAt": "2026-12-30T08:43:34.336Z"
+    },
+    {
+      "id": "NTF-F2F68E",
+      "targetRole": "ngo",
+      "targetUserId": null,
+      "incidentId": "INC-122187",
+      "title": "Field Status: In Progress",
+      "message": "INC-122187 (Central Hyderabad) moved from Verified to In Progress.",
+      "type": "ngo_update",
+      "readBy": [],
+      "createdAt": "2026-12-30T08:43:34.287Z"
+    },
+    {
+      "id": "NTF-6270F2",
+      "targetRole": "citizen",
+      "targetUserId": "USR-101",
+      "incidentId": "INC-122187",
+      "title": "Update: In Progress",
+      "message": "INC-122187 status changed to \"In Progress\" by Dr. Vikram Nair. Note: Team dispatched",
+      "type": "status_update",
+      "readBy": [],
+      "createdAt": "2026-12-30T08:43:34.287Z"
+    },
+    {
+      "id": "NTF-AD8CB3",
+      "targetRole": "citizen",
+      "targetUserId": "USR-101",
+      "incidentId": "INC-122187",
+      "title": "Emergency Request Verified",
+      "message": "Your request INC-122187 has been verified by Dr. Vikram Nair and forwarded to the Active Incident Queue.",
+      "type": "approved",
+      "readBy": [],
+      "createdAt": "2026-12-30T08:43:34.214Z"
+    },
+    {
+      "id": "NTF-B784A0",
+      "targetRole": "ngo",
+      "targetUserId": null,
+      "incidentId": "INC-122187",
+      "title": "New Relief Requirement (MEDIUM)",
+      "message": "INC-122187: Food and Water approved in Central Hyderabad. Review resource readiness in NGO Coordination.",
+      "type": "approved",
+      "readBy": [],
+      "createdAt": "2026-12-30T08:43:34.213Z"
+    },
+    {
+      "id": "NTF-AB5A97",
+      "targetRole": "responder",
+      "targetUserId": null,
+      "incidentId": "INC-122187",
+      "title": "Approved MEDIUM Incident Ready",
+      "message": "INC-122187 (Food and Water) in Central Hyderabad has been verified and added to the Active Incident Queue.",
+      "type": "approved",
+      "readBy": [],
+      "createdAt": "2026-12-30T08:43:34.213Z"
+    },
+    {
+      "id": "NTF-217452",
+      "targetRole": "citizen",
+      "targetUserId": "USR-101",
+      "incidentId": "INC-122187",
+      "title": "Emergency Request Submitted",
+      "message": "Your request INC-122187 has been submitted and is pending administrator review.",
+      "type": "submitted",
+      "readBy": [],
+      "createdAt": "2026-12-30T08:43:34.149Z"
+    },
+    {
+      "id": "NTF-34395F",
+      "targetRole": "admin",
+      "targetUserId": null,
+      "incidentId": "INC-122187",
+      "title": "New Emergency Request (MEDIUM)",
+      "message": "INC-122187: Auto-Sync Verification Report in Central Hyderabad is awaiting administrator approval.",
+      "type": "submitted",
+      "readBy": [],
+      "createdAt": "2026-12-30T08:43:34.149Z"
+    },
     {
       "id": "NTF-01",
       "targetRole": "responder",
