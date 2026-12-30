@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "ReliefNet AI — Disaster Intelligence",
+  "short_name": "ReliefNet",
+  "description": "Beyond Response. Towards Intelligent Disaster Management. Offline-ready emergency reporting and disaster intelligence.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#163B2B",
+  "background_color": "#F1F8F2",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
